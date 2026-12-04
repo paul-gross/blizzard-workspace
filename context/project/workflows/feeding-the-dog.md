@@ -11,10 +11,11 @@ Feeding-the-dog keeps that runbook's shape — read what the range asks, hub fir
 differs only where a dogfood build is not a release.
 
 **Scope.** An operator session on any of [our machines](../fleet-machines.md), orchestrating the rest over the tailnet.
-The hub half needs a `blizzard-infra` worktree and the `blizzard-prod-admin` AWS session — today only on `xps`, so from
-elsewhere it runs as `ssh xps …`; ask for `! aws sso login --profile blizzard-prod-admin` on that machine and stop
-without it. Minting graphs needs a hub session ([our fleet binding](../blizzard-binding.md)). No fleet worker holds
-either, so feeding-the-dog is never a chunk's work.
+The hub half needs a `blizzard-infra` worktree and the `blizzard-prod-admin` AWS session — today on `amd-9950x-fedora`
+and on `xps`, so it runs in place on either and from elsewhere as `ssh <machine> …` on one of them; ask for
+`! aws sso login --profile blizzard-prod-admin` on the machine it uses and stop without it. Minting graphs needs a hub
+session ([our fleet binding](../blizzard-binding.md)). No fleet worker holds either, so feeding-the-dog is never a
+chunk's work.
 
 **It moves the whole instance.** Every runner host in [our machines' table](../fleet-machines.md#the-machines) moves in
 the same sitting as the hub. Before step 1, ask every host its health and readiness

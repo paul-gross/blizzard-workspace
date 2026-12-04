@@ -15,7 +15,7 @@ This table is the registry: the record of which machine holds what. A move onto 
 | Machine (tailnet name) | What it is          | Runner host: name, instance dir, unit, port                                       | Also holds                                                              |
 | ---------------------- | ------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `xps`                  | Dell XPS 15         | `xps`, `~/projects/blizzard-blizzard`, `blizzard-blizzard-runner.service`, `8431` | the `blizzard-infra` worktree and the `blizzard-prod-admin` AWS profile |
-| `amd-9950x-fedora`     | Ryzen 9950X desktop | `amd-9950x`, `~/blizzard`, `blizzard-builder-runner.service`, `8431`              | —                                                                       |
+| `amd-9950x-fedora`     | Ryzen 9950X desktop | `amd-9950x`, `~/blizzard`, `blizzard-builder-runner.service`, `8431`              | the `blizzard-infra` worktree and the `blizzard-prod-admin` AWS profile |
 | `fedora`               | Fedora laptop       | none — development and orchestration only                                         | —                                                                       |
 
 The tailnet is `pufferfish-lungfish.ts.net`; a machine's MagicDNS name is `<name>.pufferfish-lungfish.ts.net`. Each
@@ -67,14 +67,15 @@ host stops there; it does not go on to the next host.
 
 ### What an orchestrating machine needs
 
-| For                               | Needs                                                                                    |
-| --------------------------------- | ---------------------------------------------------------------------------------------- |
-| Anything                          | the tailnet, and a checkout of this workspace for these docs                             |
-| Fetching a build                  | `gh`, signed in with read access to `paul-gross/blizzard`                                |
-| Fleet calls and re-minting graphs | an operator `blizzard` CLI and a hub session ([binding](./blizzard-binding.md))          |
-| Moving the hub                    | a `blizzard-infra` worktree and the `blizzard-prod-admin` AWS session — today only `xps` |
+| For                               | Needs                                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Anything                          | the tailnet, and a checkout of this workspace for these docs                                               |
+| Fetching a build                  | `gh`, signed in with read access to `paul-gross/blizzard`                                                  |
+| Fleet calls and re-minting graphs | an operator `blizzard` CLI and a hub session ([binding](./blizzard-binding.md))                            |
+| Moving the hub                    | a `blizzard-infra` worktree and the `blizzard-prod-admin` AWS session — today `amd-9950x-fedora` and `xps` |
 
-A machine missing the last row can still move every runner host; the hub half then runs on `xps`, over `ssh xps`.
+A machine missing the last row can still move every runner host; the hub half then runs on a machine that has it, over
+`ssh amd-9950x-fedora` or `ssh xps`.
 
 ## Every machine with a runner host
 
