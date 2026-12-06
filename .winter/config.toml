@@ -26,10 +26,10 @@ env_aliases = [
 ]
 
 [model_tiers.fable]
-opencode = "openai/gpt-6-astra"
+opencode = "openai/gpt-6.2-astra"
 
 [model_tiers.opus]
-opencode = "openai/gpt-6.1-sol"
+opencode = "openai/gpt-6.2-sol"
 
 [model_tiers.sonnet]
 opencode = "openai/gpt-6.1-terra"
