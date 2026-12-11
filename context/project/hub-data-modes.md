@@ -62,16 +62,18 @@ at different data.
    `BZ_HUB_PORT=4599 npm start`. The snapshot is the **whole production store, transcripts included**: keep it on the
    machine and never bind it beyond localhost. Its sealed hub secrets stay sealed — their key is the host's, not in the
    store. Retention, layout, and the on-host side are owned by `blizzard-infra:README.md` § Store snapshots.
-3. **Seeded mock stack — synthetic worlds.** `blizzard-mock-data reset --store hub --url <sqlite>` returns a scratch hub
-   store to clean; richer state seeds through the hub's own HTTP API (ingest → promote, with `blizzard-mock-forge` as
-   the work source). The mock-data `fixture` subgroup (named one-command scenarios) is still stubbed — until it lands,
-   rich synthetic worlds are assembled by hand.
+3. **Seeded mock stack — synthetic worlds.** With the env's services up, from its `blizzard-mock` worktree:
+   `uv run blizzard-mock-data starter --env <env>` resets the env and builds the starter world;
+   `uv run blizzard-mock-data fixture apply <files> --env <env>` adds what your own fixture files declare; and
+   `uv run blizzard-mock-data reset --env <env>` returns the env to what a fresh `up` gives it. `starter` and `reset`
+   replace what the env's hub holds, so move a snapshot out of `BZ_HUB_RUNTIME` first. `blizzard-mock:fixtures/guide.md`
+   owns the fixture files and their rules.
 4. **Avoid:** a second live **runner** against the host's store — it spawns real `claude` or `opencode` workers, mutates
    real worktrees, and claims real chunks from the hosted hub; two runners double-drive the fleet. And avoid client mode
    against `https://blizzard.grosscode.net` for development — see the rule above; operators inspecting live state by
    hand, under the [fleet binding](./blizzard-binding.md), are the exception.
 
-**Resetting an env's own hub store strands its runner.** A `reset` of the store under `BZ_HUB_RUNTIME`, or deleting that
+**Resetting an env's own hub store strands its runner.** A `reset --store hub` of `BZ_HUB_RUNTIME`, or deleting that
 dir, leaves the runner's runtime dir holding a token the hub no longer knows, and every call it makes is refused.
 Restart it with `winter service restart <env>/runner`: the service runs `runner init --allow-readd`, which adds the
 runner afresh under a new id (`blizzard/docs/deployment/runner-auth.md` §Adding a runner owns the flag).
