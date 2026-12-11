@@ -5,7 +5,7 @@
 # stack of blizzard-context:/verification/blizzard.md: the mock GitHub forge,
 # the blizzard hub, and the blizzard runner, plus the web dev servers. One headless
 # process-compose daemon runs per env; `winter service up <env> --wait` brings the trio
-# up in order (forge -> hub -> runner) via depends_on. Postgres runs under
+# up, the runner after the hub via depends_on. Postgres runs under
 # winter-service-docker, not here; each daemon uses its embedded sqlite store, so
 # postgres is not on the up path.
 
@@ -45,7 +45,7 @@ policy = "on_failure"
 backoff_seconds = 5
 
 # ---------------------------------------------------------------------------
-# From-source per-env services — the verification stack (forge -> hub -> runner).
+# From-source per-env services — the verification stack (forge, hub -> runner).
 #
 # Each binds a stable port from workspace:/.winter/config.toml [env.feature.vars]
 # (BZ_FORGE_PORT / BZ_HUB_PORT / BZ_RUNNER_PORT) and reads its runtime seams from the
@@ -64,7 +64,8 @@ backoff_seconds = 5
 # --- Mock GitHub forge (blizzard-mock) — the PM + delivery seams -------------
 # Runs the forge from the env's blizzard-mock worktree. It reads BZ_FORGE_PORT
 # (band +1) and BZ_FORGE_REPOS_DIR (the fixture workspace's per-env bare origins)
-# from the injected feature-env band, so no flags are needed. The forge 404s until a
+# from the injected feature-env band, so no flags are needed. Its state is in
+# $BZ_FORGE_RUNTIME, so issues and pull requests survive a restart. The forge 404s until a
 # fixture is minted, so readiness is "answers HTTP at all" — curl without -f.
 [[service]]
 name = "forge"
@@ -80,16 +81,17 @@ target = 'curl -s -o /dev/null "http://localhost:${BZ_FORGE_PORT}/"'
 # Runs the hub daemon from the env's blizzard worktree over a disposable per-env
 # sqlite runtime (BZ_HUB_RUNTIME), through hub-host.sh: `init` scaffolds config +
 # migrates the store (idempotent), `host` serves on BZ_HUB_PORT (band +2), and once
-# it answers the script seeds the forge records — work sources and repositories for
-# the fixture's toy-api / toy-web, aimed at the mock forge on BZ_FORGE_PORT. The hub
+# it answers the script applies the env shell, blizzard-mock's fixtures/env/shell.yaml —
+# the mock forge on BZ_FORGE_PORT, its credential, and work sources and repositories for
+# the fixture's toy-api / toy-web — and sets the runner offline cutoff. The hub
 # refuses to start with BZ_FORGE_* set, so the forge is never wired through the env.
-# Ordered after the forge so a `--wait` up brings the git truth up first.
+# Not ordered after the forge: applying the env shell never calls it, and a forge that
+# cannot start must not keep the hub down.
 [[service]]
 name = "hub"
 cwd = "blizzard"
 cmd = 'eval "$(mise env -s bash)"; exec sh ../../.winter/config/winter-service-process-compose/hub-host.sh'
 port = "WINTER_PORT_BASE + 2"
-depends_on = ["forge"]
 
 [service.health]
 type = "url"
