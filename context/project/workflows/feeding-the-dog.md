@@ -13,9 +13,8 @@ differs only where a dogfood build is not a release.
 **Scope.** An operator session on any of [our machines](../fleet-machines.md), orchestrating the rest over the tailnet.
 The hub half needs a `blizzard-infra` worktree and the `blizzard-prod-admin` AWS session — today on `amd-9950x-fedora`
 and on `xps`, so it runs in place on either and from elsewhere as `ssh <machine> …` on one of them; ask for
-`! aws sso login --profile blizzard-prod-admin` on the machine it uses and stop without it. Minting graphs needs a hub
-session ([our fleet binding](../blizzard-binding.md)). No fleet worker holds either, so feeding-the-dog is never a
-chunk's work.
+`! aws sso login --profile blizzard-prod-admin` on the machine it uses and stop without it. Use
+[our fleet binding](../blizzard-binding.md) for runner checks. Feeding-the-dog is never a chunk's work.
 
 **It moves the whole instance.** Every runner host in [our machines' table](../fleet-machines.md#the-machines) moves in
 the same sitting as the hub. Before step 1, ask every host its health and readiness
@@ -36,8 +35,8 @@ The range runs from the build the instance runs now to the target. Read it from 
 and keep it: it is the previous build that step 5's failure path and [Going back](#going-back) return to. Confirm every
 host reports that same build in its `/api/health`; a host on another build is a stop to raise with the user. Read every
 `## Upgrade` section among the change notes the target carries in `changes/unreleased/`, and those of any release the
-range crosses, and carry each step out before installing anything — a step that fails is a stop. Note which directories
-under `src/blizzard/hub/graphs/` the range changed; each is re-minted in step 5.
+range crosses. Skip packaged graph sync; [graph mints](./graph-mint.md) are independent of the build. Carry out each
+applicable step before installing anything — a step that fails is a stop.
 
 ## 3. Fetch the build
 
@@ -64,9 +63,8 @@ check, the fence on a digest that fails readiness.
 ## 5. Move every runner host
 
 Follow [instance.md § The runner hosts](../instance.md#the-runner-hosts) from its phase 2, with the build step 3
-fetched: copy it to every host, prepare every host — stop, back up, install, migrate, check — leaving each stopped,
-re-mint each graph step 2 found, once, from one host's installed venv, then start every host and prove it. Stopping each
-host before its venv changes means nothing runs while it does.
+fetched: copy it to every host, prepare every host — stop, back up, install, migrate, check — leaving each stopped, then
+start every host and prove it.
 
 **A host that fails** is handled as [instance.md § A host that fails](../instance.md#a-host-that-fails) describes: put
 back on the previous build and started on that, never started on an install that did not check, and the rest decided

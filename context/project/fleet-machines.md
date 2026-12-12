@@ -61,9 +61,9 @@ row's instance dir, unit, and port, and label its output with the machine. A sta
 `curl -s https://blizzard.grosscode.net/api/health`. A host that does not answer is reported as unreachable, never
 skipped silently.
 
-Moves that change hosts are sequenced in phases across all of them — every host prepared, then the graphs, then every
-host started — as [instance.md § The runner hosts](./instance.md#the-runner-hosts) sets out. A phase that fails on one
-host stops there; it does not go on to the next host.
+Moves that change hosts are sequenced in phases across all of them — every host prepared, then every host started — as
+[instance.md § The runner hosts](./instance.md#the-runner-hosts) sets out. A phase that fails on one host stops there;
+it does not go on to the next host.
 
 ### What an orchestrating machine needs
 

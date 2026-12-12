@@ -3,6 +3,7 @@
 | Repo               | Role                                                                                                                                                        |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `blizzard`         | The main application — hub, runner, CLI, web board.                                                                                                         |
+| `blizzard-infra`   | Hosted infrastructure, the hub deployment pin and [our operational graphs](./workflows/graph-mint.md).                                                      |
 | `blizzard-context` | The blizzard conventions harness — worktreed for editing, and installed as an extension (`.winter/ext/context`) so its rules load into every agent context. |
 | `blizzard-usage`   | Product usage guidance, installed at `.winter/ext/usage`. Workspace-specific deployment bindings stay in [blizzard-binding.md](./blizzard-binding.md).      |
 | `blizzard-mock`    | The mock fleet: mock coding harnesses, mock forge, mock hub/runner, mock-data CLI.                                                                          |

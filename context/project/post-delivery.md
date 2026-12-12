@@ -12,14 +12,14 @@ What this workspace owes a change once it has landed on `master`.
 
 ## The rule: a landing owes the instance nothing
 
-**Delivery ends at landing.** Our [instance](./instance.md) runs a pinned build. A landed change reaches it only through
-a separate, user-requested move onto a build that carries the change. Do not rebuild, reinstall, restart, or move the
-deployment's pin as part of landing work.
+**Delivery ends at landing.** Moving our [instance](./instance.md) onto a build and minting operational graphs are
+separate, user-requested actions. Neither follows automatically from landing.
 
 | Move                                                | When to read                                                       |
 | --------------------------------------------------- | ------------------------------------------------------------------ |
 | [Release deployment](./workflows/release-deploy.md) | The user requests a move onto a published release, or back off one |
 | [Feeding-the-dog](./workflows/feeding-the-dog.md)   | The user requests a move onto a proven `master` build              |
+| [Graph mint](./workflows/graph-mint.md)             | The user requests a graph change or rollback                       |
 
 Until every deployment instruction is carried by release Upgrade notes, a release move also reads the
 `## Landing and deployment` section of every issue the range closed. Carry out extra steps where they place themselves

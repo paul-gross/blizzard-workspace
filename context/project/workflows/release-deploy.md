@@ -33,7 +33,8 @@ the halves, or splitting one around the other, as installing every runner host's
 the hub has moved does — overrides them for that crossing, as `docs/upgrade.md`'s sections say when they do; each half
 is still proven once it runs.
 
-Also read the issue-level deployment instructions required by [post-delivery.md](../post-delivery.md).
+Also read the issue-level deployment instructions required by [post-delivery.md](../post-delivery.md). Skip packaged
+graph sync on this instance; [graph mints](./graph-mint.md) are independent of the release.
 
 ## 2. Order the halves
 
@@ -54,10 +55,10 @@ Prove the target version and readiness as the runbook requires before moving any
 
 ## 4. Move the runner hosts
 
-Use [the runner-host runbook](../instance.md#the-runner-hosts) — prepare every host, then the graph mints, then start
-every host — or its [going-back section](../instance.md#going-back) for rollback. Finish every host's installation,
-migration, and configuration check, and any changed-graph mints, before any host restarts. A failed download, install,
-migration, or check stops the move: never restart a host onto a failed installation.
+Use [the runner-host runbook](../instance.md#the-runner-hosts) — prepare every host, then start every host — or its
+[going-back section](../instance.md#going-back) for rollback. Finish every host's installation, migration, and
+configuration check before any host restarts. A failed download, install, migration, or check stops the move: never
+restart a host onto a failed installation.
 
 Prove, for every host, the version, its runners' readiness and registration, and trace export using the runbook's
 surfaces.

@@ -200,7 +200,8 @@ Each host binds loopback and declares `http://127.0.0.1:8431` plus its tailnet o
 
 Read [the workspace binding](./blizzard-binding.md) for the approved CLI, shell variables, and sign-in first. Follow
 [workflows/release-deploy.md](./workflows/release-deploy.md) for sequencing, upgrade boundaries, and stop conditions.
-This section supplies our pins, paths, and commands.
+This section supplies our pins, paths, and commands. Keep the stored graphs through upgrades and rollbacks; skip
+packaged graph sync. [Minting operational graphs](./workflows/graph-mint.md) is a separate operator action.
 
 ### The hub's pin
 
@@ -226,7 +227,7 @@ One install, migration, and restart per host moves its runners; every runner hos
 as that page describes. `blizzard/docs/upgrade.md` and `blizzard/docs/rollback.md` own the product's migration
 requirements.
 
-The move has four phases, each run across every host before the next begins:
+The move has three phases, each run across every host before the next begins:
 
 1. **Confirm the hub.** It runs the build being installed, or a newer one inside the window the `blizzard` repo's
    `docs/versioning.md` states: `curl -s https://blizzard.grosscode.net/api/health | jq -r .version`. A runner host
@@ -252,10 +253,7 @@ The move has four phases, each run across every host before the next begins:
    no wheel, which is why the wheel goes in after it with `--no-deps`; `uv pip sync` leaves the venv holding exactly
    that set. A host whose install names another version, or whose check does not print `host ok`, stops the phase there:
    it stays stopped, and hosts after it are not touched ([A host that fails](#a-host-that-fails)).
-3. **Re-mint every graph the range changed**, once, while no host runs — see
-   [Re-minting changed graphs](#re-minting-changed-graphs). Skip it when the range did not touch
-   `src/blizzard/hub/graphs/`; check with the diff there rather than minting blindly.
-4. **Start every host, and prove each.** `systemctl --user start <unit>`, then wait until its
+3. **Start every host, and prove each.** `systemctl --user start <unit>`, then wait until its
    `curl -s http://127.0.0.1:<port>/api/health` reports the target version in PEP 440 normal form — not merely that HTTP
    answers — and `curl -s http://127.0.0.1:<port>/api/ready` lists its runners `serving`.
 
@@ -271,7 +269,7 @@ never touches its collector, but it is the moment a dropped `.env` line shows.
 
 #### A host that fails
 
-A host that fails phase 2 or 4 is put back on the previous build — its wheel, and a store downgrade if the migration
+A host that fails phase 2 or 3 is put back on the previous build — its wheel, and a store downgrade if the migration
 ran, as [Going back](#going-back) describes — and started on that. Never start a host on an install that did not check.
 Then decide with the user: hosts not yet touched can still take the target, which is safe while the previous build sits
 inside the hub's skew window, or the whole instance goes back.
@@ -290,35 +288,12 @@ stopped throughout:
    `blizzard runner migrate --head` from it.
 2. Downgrade on the host's **current** venv, which holds the downgrade code:
    `<instance dir>/.venv/bin/blizzard runner migrate --dir <instance dir>/runner --down <revision>`.
-3. Install the older build, check the directory, and restart, as in a forward move's phases 2 and 4, with the older
+3. Install the older build, check the directory, and restart, as in a forward move's phases 2 and 3, with the older
    build.
 
 A downgrade that fails leaves the unit stopped on the current venv, which is restarted unchanged. The hub's way back —
 its store downgraded on the outgoing image before the swap — is
 [workflows/release-deploy.md](./workflows/release-deploy.md)'s and the `blizzard` repo's `docs/rollback.md`'s.
-
-### Re-minting changed graphs
-
-Our deployment move includes minting the packaged graphs the range changed, **once** for the whole instance — graphs are
-the hub's, not a host's. Product graph synchronization and inlining behavior belong to
-`blizzard/docs/deployment/install.md` and the installed `hub graph mint --help`. Identify changed graph directories from
-the tags (or commits, for a dogfood build) rather than the checkout's current `master`:
-
-```bash
-git -C projects/blizzard fetch --tags origin
-git -C projects/blizzard diff --name-only v<previous>..v<version> -- src/blizzard/hub/graphs/
-```
-
-Diff the whole graph directory, including prompt files. Mint from one host's freshly installed venv, never from
-`projects/blizzard`, so the definition matches the deployed build:
-
-```bash
-ssh <machine> '<instance dir>/.venv/bin/blizzard hub graph mint --hub-url https://blizzard.grosscode.net \
-  --tenant ten_01M4N8ZW1AXGMFD9WCAFJ1FJZB <instance dir>/.venv/lib/python3*/site-packages/blizzard/hub/graphs/<graph>/graph.yaml'
-```
-
-That machine needs a hub session. Read back each minted definition and confirm the intended graph and prompt changes
-landed before declaring the move complete.
 
 ## The hub's work sources
 

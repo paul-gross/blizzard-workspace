@@ -4,6 +4,8 @@
 and no other path publishes a release build. A candidate is tagged at its cut commit, and the stable tag is pushed only
 at the commit its newest candidate was tagged at.
 
+Cutting a release neither mints nor syncs [our operational graphs](./graph-mint.md).
+
 **Why.** Development is trunk-based with releases as tags: a `master` push publishes only dogfood artifacts — the dev
 wheel and the `edge` / `sha-<full-git-sha>` image channel — while version tags move only on a release tag and `latest`
 only on a stable one.
